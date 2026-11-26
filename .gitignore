@@ -1,0 +1,4 @@
+node_modules/
+
+# 不上传锁文件
+pnpm-lock.yaml

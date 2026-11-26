@@ -1,0 +1,171 @@
+/* 整页一屏：上面一行是标题与筛选，下面是月历和右栏；放不下时只在各自内部滚动 */
+.page {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-5) 14px;
+}
+
+/* 宽屏时整页高度由窗口决定，页面不滚动 */
+@media (min-width: 1180px) {
+  .page {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  /* 月历和右栏这一行只有内容那么高，紧跟在标题下面，月历不会被窗口的高度拉高；
+     窗口不够高时这一行顶满，月历和右栏各自在内部滚动 */
+  .layout {
+    grid-template-rows: minmax(0, min-content);
+    align-content: start;
+  }
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--space-4);
+  min-height: 0;
+}
+
+/* ---------- 金边框 ---------- */
+.frame {
+  position: relative;
+  padding: 14px;
+}
+
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid var(--line-dim);
+  border-radius: 18px;
+  pointer-events: none;
+}
+
+.frame > .corner {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  color: var(--line);
+  pointer-events: none;
+}
+
+.corner--tl {
+  top: 0;
+  left: 0;
+}
+
+.corner--tr {
+  top: 0;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.corner--bl {
+  bottom: 0;
+  left: 0;
+  transform: scaleY(-1);
+}
+
+.corner--br {
+  bottom: 0;
+  right: 0;
+  transform: scale(-1);
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05), 0 10px 40px rgba(4, 5, 24, .35);
+}
+
+/* ---------- 右栏：今日生日、接下来的生日（占满剩余高度）、版权说明 ---------- */
+.side {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  min-height: 0;
+}
+
+.side > .frame {
+  display: grid;
+  min-height: 0;
+}
+
+.side .panel {
+  padding: var(--space-3) var(--space-4);
+}
+
+.side h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--size-h3);
+  letter-spacing: .16em;
+  color: var(--gold);
+}
+
+.side h2 .gem {
+  width: 10px;
+  height: 10px;
+  flex: none;
+}
+
+.credit {
+  padding: 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--size-caption);
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* 进场：右栏三块跟在月历后面，一块比一块晚 */
+.side > :nth-child(1) {
+  animation: rise-in 700ms 220ms var(--ease-out) backwards;
+}
+
+.side > :nth-child(2) {
+  animation: rise-in 700ms 300ms var(--ease-out) backwards;
+}
+
+.side > :nth-child(3) {
+  animation: fade-in 700ms 380ms var(--ease-out) backwards;
+}
+
+/* ---------- 窄屏：月历在上、右栏在下，页面可以滚动 ---------- */
+@media (max-width: 1179px) {
+  .page {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+  }
+
+  .credit {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 719px) {
+  .page {
+    padding: 10px 16px 24px;
+  }
+
+  .frame {
+    padding: 10px;
+  }
+
+  .side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

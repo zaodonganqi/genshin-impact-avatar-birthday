@@ -1,0 +1,25 @@
+{
+  "name": "teyvat-birthday-calendar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "提瓦特生日历：角色生日月历、官方生日贺图与生日邮件。",
+  "packageManager": "pnpm@11.22.0",
+  "engines": {
+    "node": "^22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "data": "python -I -B -X utf8 scripts/build_assets.py",
+    "logo": "python -I -B -X utf8 scripts/build_logo.py"
+  },
+  "dependencies": {
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "vite": "6.4.3"
+  }
+}

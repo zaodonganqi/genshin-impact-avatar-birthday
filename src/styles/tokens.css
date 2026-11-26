@@ -1,0 +1,71 @@
+/* 全站可调的数值都放在这里 */
+
+/* 把当月点缀色登记成颜色类型，它变化时周末格子的淡染、表头的线才会平滑过渡 */
+@property --month {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #b3d9aa;
+}
+
+:root {
+  color-scheme: dark;
+  /* 夜空的渐变，照 Discord 官网首屏量出来的：上面暗，往下是越来越亮的饱和蓝紫，不往黑里压。
+     页面骨架 index.html 和画布 src/components/Sky.jsx 用的也是这三个色，改的时候三处一起改 */
+  --bg-top: #151856;
+  --bg-mid: #1c2184;
+  --bg-bottom: #282ea4;
+  /* 最深的墨蓝：薄荷绿标签上的字用它，不用上面的底色 */
+  --ink-deep: #0c0d26;
+  --glow-blurple: #5865f2;
+  --glow-violet: #9b6bff;
+  --glow-mint: #35ed7e;
+  --glow-pink: #eb459e;
+  /* 散落的纸屑用的淡色 */
+  --confetti-lavender: #c7cdf9;
+  --confetti-blush: #ffcdee;
+  --confetti-mint: #8ff5c0;
+  --confetti-blurple: #9aa2ff;
+  --panel: rgba(18, 20, 60, .64);
+  --panel-strong: #15173f;
+  --panel-lit: rgba(88, 101, 242, .2);
+  --surface: rgba(255, 255, 255, .07);
+  --surface-hover: rgba(255, 255, 255, .14);
+  --grid-line: rgba(255, 255, 255, .09);
+  /* 金色边框与牌匾沿用原版玉衡杯 */
+  --line: #e6d6b8;
+  --line-dim: rgba(230, 214, 184, .22);
+  --gold: #e0af66;
+  --gold-bright: #f3d493;
+  --mint: #35ed7e;
+  --text: #f2f3f7;
+  --text-muted: #b9bde3;
+  /* 每个月一种点缀色，切换月份时由脚本改写 */
+  --month: #b3d9aa;
+  --font-ui: "Noto Sans SC", "Source Han Sans SC", "HarmonyOS Sans SC", "MiSans", "PingFang SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+  --size-caption: 12px;
+  --size-small: 13px;
+  --size-body: 15px;
+  --size-h3: 18px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --radius-s: 10px;
+  --radius: 14px;
+  --pill: 999px;
+  --dur-fast: 100ms;
+  --dur-enter: 220ms;
+  --dur-switch: 260ms;
+  --ease: cubic-bezier(.2, 0, 0, 1);
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-in: cubic-bezier(.4, 0, 1, 1);
+  --shadow-pop: 0 18px 40px rgba(4, 5, 24, .55);
+  /* 月历格子的纹理：一块 24 像素见方、可以平铺的星点纹样（一颗小星、五个错落的小点），
+     和右上角那颗小星的形状（当蒙版用，颜色由格子给） */
+  --cell-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cg fill='%23fff'%3E%3Cpath d='M18.5 3.2l.75 2.05 2.05.75-2.05.75-.75 2.05-.75-2.05L15.7 6l2.05-.75z' fill-opacity='.22'/%3E%3Ccircle cx='5.5' cy='4.5' r='.85' fill-opacity='.13'/%3E%3Ccircle cx='11.5' cy='11' r='.6' fill-opacity='.1'/%3E%3Ccircle cx='3.5' cy='16.5' r='.6' fill-opacity='.08'/%3E%3Ccircle cx='10' cy='21' r='.85' fill-opacity='.13'/%3E%3Ccircle cx='20.5' cy='17' r='.6' fill-opacity='.1'/%3E%3C/g%3E%3C/svg%3E");
+  --cell-motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.6l2.3 7.1 7.1 2.3-7.1 2.3L12 21.4l-2.3-7.1L2.6 12l7.1-2.3z'/%3E%3C/svg%3E");
+  /* 牌匾两端的翼状花纹，颜色跟随 --line */
+  --wing-w: 22px;
+  --wing: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cpath d='M3.2 10.2 6 14l-2.8 3.8L.4 14z' fill='%23fff'/%3E%3Cpath d='M23 4.5C16.5 4.5 11.5 8 7.6 14c3.9 6 8.9 9.5 15.4 9.5' fill='none' stroke='%23fff' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M23 9.2c-4.6 0-7.9 1.6-10.6 4.8 2.7 3.2 6 4.8 10.6 4.8' fill='none' stroke='%23fff' stroke-width='.9' stroke-linecap='round' opacity='.8'/%3E%3C/svg%3E") center / contain no-repeat;
+}

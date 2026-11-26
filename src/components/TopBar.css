@@ -1,0 +1,171 @@
+/* 进场：标题和说明先浮上来，右侧的筛选晚一点 */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+}
+
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  animation: rise-in 600ms var(--ease-out) backwards;
+}
+
+.filters {
+  animation: rise-in 600ms 90ms var(--ease-out) backwards;
+}
+
+/* ---------- 标题：scripts/build_logo.py 画好的矢量图 ---------- */
+.logo {
+  display: flex;
+  align-items: center;
+  height: clamp(60px, 10vh, 116px);
+  line-height: 0;
+}
+
+.logo svg {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: 62vw;
+  overflow: visible;
+}
+
+.logo .flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flicker 1.6s ease-in-out infinite;
+}
+
+.logo .flame-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+.logo .spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 2.8s ease-in-out infinite;
+}
+
+.logo .spark--mint {
+  animation-delay: -0.9s;
+}
+
+.logo .spark--white {
+  animation-delay: -1.7s;
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  35% {
+    transform: scale(0.88, 1.1) rotate(-5deg);
+  }
+  70% {
+    transform: scale(1.06, 0.94) rotate(4deg);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.28;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.55);
+    opacity: 0.45;
+  }
+}
+
+.brand-text {
+  display: grid;
+}
+
+.tagline {
+  font-size: var(--size-body);
+  font-weight: 600;
+  letter-spacing: .18em;
+  line-height: 1.5;
+}
+
+/* 角色数、贺图数、邮件数：数字加说明一组，各组之间只留空白 */
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+}
+
+.stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.stat b {
+  display: inline-block;
+  /* 按最终数字的位数留宽（等宽数字，一个数字正好 1ch），数上去时后面的说明不动 */
+  min-width: calc(var(--digits) * 1ch);
+  font-size: var(--size-h3);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat small {
+  font-size: var(--size-caption);
+  color: var(--text-muted);
+}
+
+/* ---------- 元素筛选 ---------- */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.filters .label {
+  margin-right: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--size-small);
+  letter-spacing: .08em;
+}
+
+.filters .pill {
+  height: 30px;
+  padding: 0 var(--space-3) 0 var(--space-2);
+}
+
+@media (max-width: 1179px) {
+  .filters {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 719px) {
+  .logo {
+    height: 52px;
+  }
+
+  .tagline {
+    display: none;
+  }
+}

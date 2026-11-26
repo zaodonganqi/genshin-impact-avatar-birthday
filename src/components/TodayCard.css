@@ -1,0 +1,80 @@
+.today-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  animation: fade-in 420ms 320ms var(--ease-out) backwards;
+}
+
+/* 头像后面一圈柔光，负外边距抵消掉多出来的部分，卡片高度不被它撑大 */
+.halo {
+  --sprite: clamp(88px, 13vh, 124px);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--sprite) + 24px);
+  height: calc(var(--sprite) + 24px);
+  margin: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16), rgba(88, 101, 242, 0.16) 55%, transparent 72%);
+  animation: float 4.5s ease-in-out infinite;
+}
+
+.halo .sprite-box {
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.today-text {
+  min-width: 0;
+}
+
+.today-hero .who {
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+}
+
+.today-hero .when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--size-caption);
+  line-height: 1.5;
+}
+
+.today-hero .when .part {
+  white-space: nowrap;
+}
+
+.today-hero .plaque {
+  grid-column: 1 / -1;
+  justify-self: center;
+  margin-top: var(--space-1);
+}
+
+.today-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) 0 var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--size-small);
+  text-align: center;
+}
+
+.today-empty strong {
+  color: var(--text);
+  font-weight: 600;
+}

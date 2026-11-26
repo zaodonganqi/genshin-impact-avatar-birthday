@@ -1,0 +1,227 @@
+.picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 38px;
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--size-body);
+  font-weight: 700;
+  letter-spacing: .06em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.trigger:hover,
+.trigger:focus-visible,
+.picker.is-open .trigger {
+  background: var(--surface-hover);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.trigger .gem {
+  width: 11px;
+  height: 11px;
+  color: var(--month);
+  flex: none;
+}
+
+/* 月份文字的槽位：宽度和看不见的“十二月”一样，换月份时按钮不会忽宽忽窄 */
+.month-slot {
+  display: inline-grid;
+  justify-items: start;
+  white-space: nowrap;
+}
+
+.month-slot > * {
+  grid-area: 1 / 1;
+}
+
+.month-sizer {
+  visibility: hidden;
+}
+
+.month-label {
+  display: inline-block;
+  animation: fade-in 220ms var(--ease-out);
+}
+
+/* 当前就在本月时，按钮上挂一枚薄荷绿的小标签；不在本月时它看不见，但占着位置 */
+.now-tag {
+  padding: 0 7px;
+  border-radius: var(--pill);
+  background: var(--mint);
+  color: var(--ink-deep);
+  font-size: var(--size-caption);
+  font-weight: 700;
+  line-height: 17px;
+}
+
+.now-tag.is-off {
+  visibility: hidden;
+}
+
+.trigger .chev {
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+  flex: none;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.picker.is-open .chev {
+  transform: rotate(180deg);
+}
+
+/* ---------- 十二个月的弹层 ---------- */
+.popover {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 300px;
+  max-width: calc(100vw - 64px);
+  padding: var(--space-3);
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: var(--radius);
+  background: var(--panel-strong);
+  box-shadow: var(--shadow-pop);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition:
+    opacity var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease),
+    visibility 0s linear var(--dur-fast);
+}
+
+.picker.is-open .popover {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity var(--dur-enter) var(--ease),
+    transform var(--dur-enter) var(--ease);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  padding: 9px 2px 7px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+/* 弹层打开时十二格原地淡入 */
+.picker.is-open .tile {
+  animation: fade-in 200ms var(--ease-out) backwards;
+}
+
+.tile:hover,
+.tile:focus-visible {
+  background: var(--surface-hover);
+}
+
+/* 右上角一点当月点缀色 */
+.tile::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--month-dot);
+}
+
+.tile-month {
+  font-size: var(--size-body);
+  font-weight: 700;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.tile-note {
+  font-size: var(--size-caption);
+  line-height: 1.4;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* 选中的月份：淡金底加金色描边，点下去不变蓝 */
+.tile[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--gold) 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 70%, transparent);
+}
+
+.tile[aria-pressed="true"] .tile-note {
+  color: var(--text);
+}
+
+/* 本月：薄荷绿描边。写在选中态后面，本月被选中时这圈描边还在 */
+.tile.is-now {
+  box-shadow: inset 0 0 0 1.5px var(--mint);
+}
+
+.popover .back {
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 719px) {
+  .picker {
+    flex: 1;
+  }
+
+  .trigger {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .popover {
+    max-width: calc(100vw - 52px);
+  }
+}
+
+/* 极窄的屏幕：去掉“本月”标签、收紧内边距，这一行才放得下 */
+@media (max-width: 359px) {
+  .now-tag {
+    display: none;
+  }
+
+  .trigger {
+    gap: var(--space-1);
+    padding: 0 var(--space-2);
+    letter-spacing: 0;
+  }
+}

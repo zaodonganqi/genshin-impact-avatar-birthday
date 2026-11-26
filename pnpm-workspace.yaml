@@ -1,0 +1,7 @@
+storeDir: E:/.pnpm-store
+enableGlobalVirtualStore: true
+packageImportMethod: hardlink
+allowBuilds:
+  # esbuild 的 Windows 可执行文件由锁文件选定的平台预编译包 @esbuild/win32-x64 提供，
+  # 不需要它自己的安装脚本，所以不运行。
+  esbuild: false

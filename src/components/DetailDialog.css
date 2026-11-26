@@ -1,0 +1,335 @@
+body:has(.detail[open]) {
+  overflow: hidden;
+}
+
+/* 弹窗在屏幕上居中，高度跟着当前这一年的内容走：内容短就矮，内容长就高，高到上限才在里面滚动。
+   宽度和上限按实测定的：把全部记录逐条打开量过，2560×1330 的窗口下中位的信 855 像素高，465/466 不用滚动。
+   四边贴零时高度写“自动”会撑满整屏，所以要写 fit-content。
+   打开后脚本会把上沿的位置和这时允许的最大高度写在弹窗上（见 DetailDialog.jsx） */
+.detail {
+  position: fixed;
+  inset: 0;
+  width: min(720px, 94vw);
+  height: fit-content;
+  max-height: min(92dvh, 1000px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  overflow: visible;
+}
+
+/* 打开：从下方轻轻浮起并显现，后面的遮罩渐暗。弹窗自己是上下排列的弹性容器，外框在里面伸缩 */
+.detail[open] {
+  display: flex;
+  flex-direction: column;
+  animation: dialog-in 260ms var(--ease-out);
+}
+
+.detail[open]::backdrop {
+  background: rgba(6, 7, 30, 0.72);
+  animation: fade-in 220ms var(--ease-out);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 关闭：先播这一小段，播完才真正收起 */
+dialog.detail.is-closing {
+  animation: pop-out 150ms var(--ease-in) forwards;
+}
+
+dialog.detail.is-closing::backdrop {
+  animation: fade-out 150ms var(--ease-in) forwards;
+}
+
+@keyframes pop-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+.frame--tight {
+  padding: 12px;
+}
+
+/* 外框和面板不写死高度：内容没到上限时跟着内容走，到了上限就被压到上限，多出来的在内容区滚动 */
+.detail .frame--tight {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* 面板是上下两段：头部固定，下面的内容放不下时自己滚动 */
+.detail .panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--panel-strong);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.detail-head {
+  flex: none;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5) var(--space-2);
+}
+
+.detail-head .sprite-box {
+  --sprite: 96px;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+}
+
+.detail-head h2 {
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+}
+
+/* 生日、元素、星级、实装日期各占一项，窄屏下整项换行 */
+.detail-head .meta,
+.mail .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-2);
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: var(--size-small);
+}
+
+.detail-head .meta .part,
+.mail .meta span {
+  white-space: nowrap;
+}
+
+.detail .close {
+  width: 40px;
+  height: 40px;
+}
+
+/* 内容区：高度就是内容的高度；内容超过弹窗上限时被压短，在里面滚动 */
+.detail-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+/* 年份栏吸顶，翻到哪里都能换年份。打开弹窗时依次浮上来，之后换年份不再动。 */
+.years {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-5) var(--space-3);
+  background: var(--panel-strong);
+}
+
+.years .pill {
+  width: 100%;
+  height: 34px;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+  animation: rise-in 320ms var(--ease-out) backwards;
+  animation-delay: calc(90ms + var(--i) * 28ms);
+}
+
+/* 正文在弹窗打开时晚一点显现。页面整体的文字不可选，这里的配文和邮件正文可以选中复制 */
+.d-body {
+  padding: var(--space-1) var(--space-5) var(--space-5);
+  -webkit-user-select: text;
+  user-select: text;
+  animation: fade-in 380ms 160ms var(--ease) backwards;
+}
+
+/* 配文和邮件按年份重新挂载：换年份时各淡入一次 */
+.caption,
+.mail {
+  animation: fade-in 240ms var(--ease-out);
+}
+
+.art {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+/* 贺图的框按图的长宽比先留好位置，图到之前版面不会跳。
+   绝大多数贺图是正方形，框高 260 像素；遇到极长的竖图最高到 420 像素，图在框里等比缩放 */
+.art-frame {
+  position: relative;
+  overflow: hidden;
+  min-height: 160px;
+  max-height: 420px;
+  border: 1px solid var(--line-dim);
+  border-radius: var(--radius-s);
+  background: var(--panel-lit);
+}
+
+.art-frame img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 上一张已经加载完的图垫在下面；新图加载完再淡入盖上去 */
+.art-kept {
+  z-index: 0;
+}
+
+.art-current {
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 260ms var(--ease);
+}
+
+.art-current.is-ready {
+  opacity: 1;
+}
+
+/* 一张图都还没有时，先留好位置并缓慢扫过一道光 */
+.art-frame:not(.has-kept):not(:has(.art-current.is-ready))::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
+  background-size: 220% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+
+.caption p + p {
+  margin-top: var(--space-2);
+}
+
+.caption .artist {
+  margin-top: var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--size-small);
+}
+
+.mail {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--grid-line);
+}
+
+.mail h3 {
+  font-size: var(--size-h3);
+  letter-spacing: 0.08em;
+  color: var(--gold-bright);
+}
+
+/* 发件人和日期各占一行 */
+.mail .meta {
+  flex-direction: column;
+  gap: 0;
+  margin: var(--space-1) 0 var(--space-3);
+}
+
+/* 正文一行最多 44 个字。再窄的话长信要多折两三行，就要滚动才看得完 */
+.mail .body {
+  max-width: 44em;
+}
+
+.mail .body p + p {
+  margin-top: var(--space-2);
+}
+
+.rewards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  list-style: none;
+}
+
+.rewards li {
+  padding: 2px 10px;
+  border: 1px solid var(--line-dim);
+  border-radius: var(--pill);
+  color: var(--gold-bright);
+  font-size: var(--size-caption);
+}
+
+.absent {
+  color: var(--text-muted);
+  font-size: var(--size-body);
+}
+
+@media (max-width: 719px) {
+  .art {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 499px) {
+  .detail {
+    height: min(88dvh, 820px);
+  }
+
+  .frame--tight {
+    padding: 10px;
+  }
+
+  .detail-head {
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-4) var(--space-2);
+  }
+
+  .detail-head .sprite-box {
+    --sprite: 72px;
+  }
+
+  .detail-head h2 {
+    font-size: 24px;
+  }
+
+  .years {
+    padding: var(--space-2) var(--space-4) var(--space-3);
+  }
+
+  .d-body {
+    padding: var(--space-1) var(--space-4) var(--space-4);
+  }
+}

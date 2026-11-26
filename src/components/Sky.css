@@ -1,0 +1,114 @@
+/* 夜空画布在画好之后淡入，页面骨架里写的那段渐变底色先顶着 */
+#sky {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+#sky.is-drawn {
+  opacity: 1;
+}
+
+/* 散落的星芒和纸屑：铺在画布上面、页面内容下面。
+   透明度和角度由每个元素自己的 --o、--spin 给，会呼吸的那部分在这两个值之间变化 */
+.decor {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.decor-item {
+  position: absolute;
+  display: block;
+  opacity: var(--o);
+  transform: rotate(var(--spin, 0deg));
+}
+
+/* 很大的细圈，圆心在画面边上 */
+.decor-ring {
+  position: absolute;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* 细十字星芒：一竖一横两道细条 */
+.decor-item.is-plus {
+  background:
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+}
+
+/* 四角星 */
+.decor-item.is-spark {
+  background: currentColor;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+
+.decor-item.is-bit {
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.decor-item.is-round {
+  border-radius: 50%;
+}
+
+.decor-item.is-pulse {
+  animation: decor-pulse 4s ease-in-out infinite;
+}
+
+@keyframes decor-pulse {
+  0%,
+  100% {
+    opacity: calc(var(--o) * 0.5);
+    transform: rotate(var(--spin, 0deg)) scale(0.8);
+  }
+  50% {
+    opacity: var(--o);
+    transform: rotate(var(--spin, 0deg)) scale(1.15);
+  }
+}
+
+/* 会眨的亮星铺在画布上面、页面内容下面 */
+.twinkles {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.twinkle {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.55);
+  animation: twinkle 3s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twinkle {
+    display: none;
+  }
+
+  .decor-item.is-pulse {
+    animation: none;
+  }
+}

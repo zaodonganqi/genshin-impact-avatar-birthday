@@ -1,0 +1,570 @@
+/* 月历整块进场：从下方浮起来，比顶部的标题晚一点 */
+.board {
+  display: grid;
+  min-height: 0;
+  animation: rise-in 700ms 120ms var(--ease-out) backwards;
+}
+
+.board .panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+}
+
+.board-head {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding-bottom: var(--space-2);
+}
+
+/* 标题下面的分隔线用当月点缀色，向右渐渐淡掉 */
+.board-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  opacity: 0.75;
+  background: linear-gradient(90deg, var(--month), transparent 72%);
+}
+
+.count {
+  color: var(--text-muted);
+  font-size: var(--size-small);
+}
+
+.count b {
+  color: var(--text);
+  font-size: var(--size-body);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 人数至少占两位数的宽度：从“11 位”换到“9 位”时，旁边的月份按钮和箭头不动 */
+.count .num {
+  display: inline-block;
+  min-width: 2ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.count .of {
+  margin-left: var(--space-2);
+}
+
+/* ---------- 星期表头：周末两项用当月点缀色标出 ---------- */
+.weekdays {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: var(--space-2);
+  padding: 0 6px;
+}
+
+.weekdays span {
+  display: grid;
+  place-items: center;
+  height: 22px;
+  border-radius: var(--pill);
+  color: var(--text-muted);
+  font-size: var(--size-caption);
+  letter-spacing: 0.1em;
+  transition:
+    color 420ms var(--ease),
+    background-color 420ms var(--ease);
+}
+
+.weekdays span:nth-child(n + 6) {
+  color: var(--month);
+  background: color-mix(in srgb, var(--month) 15%, transparent);
+  font-weight: 600;
+}
+
+/* ---------- 深色托盘：换月份时它一直在，只有里面的格子进和出 ---------- */
+.grid {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-2);
+  padding: 6px;
+  border-radius: var(--radius);
+  background: rgba(5, 6, 28, 0.32);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 10px 24px rgba(4, 5, 24, 0.35);
+}
+
+/* 宽屏时托盘的高度由脚本定（见 Calendar.jsx），不跟着窗口拉长 */
+.board.is-fit .grid {
+  flex: none;
+  height: var(--tray-h);
+}
+
+/* 一个月是一组格子，每天一块圆角卡片；五行或六行，各行等高：
+   月历高度固定时平分高度，高度由内容决定时取最高一行。不这样定的话，整行没有角色生日的行会塌成一条细带 */
+.cells {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 6px;
+}
+
+/* 换月份：新的格子原地淡入。不位移、不缩放，也不逐格错开，免得看起来在抖 */
+.cells .day {
+  animation: fade-in 220ms var(--ease-out) backwards;
+}
+
+/* 换月份时旧格子一起快速淡出 */
+.cells[data-leaving='true'] .day {
+  animation: fade-out 110ms var(--ease-in) forwards;
+}
+
+/* ---------- 格子本身 ----------
+   文字、留白、纹样都按 --k 放大（宽屏时由脚本按格宽给出，见 Calendar.jsx；没给时是 1）。
+   质感由几层叠出来：一道斜向的柔光、左上一点光晕（--sheen）、平铺的星点纹样、底色（--tint）、
+   四边的明暗，和右上角一颗小星（--motif）。周末、今天、邻月的格子只换这几个变量 */
+.day {
+  --sheen: radial-gradient(130% 85% at 22% 0%, rgba(255, 255, 255, 0.09), transparent 62%);
+  --tint: linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.02));
+  --motif: rgba(230, 214, 184, 0.32);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: calc(12px * var(--k, 1)) calc(4px * var(--k, 1)) calc(6px * var(--k, 1));
+  border-radius: var(--radius-s);
+  background:
+    linear-gradient(118deg, transparent 40%, rgba(255, 255, 255, 0.045) 50%, transparent 60%),
+    var(--sheen),
+    var(--cell-texture),
+    var(--tint);
+  background-size: auto, auto, calc(24px * var(--k, 1)), auto;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(3, 4, 22, 0.42),
+    inset 0 -14px 18px -14px rgba(3, 4, 22, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition:
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+/* 右上角的小星：颜色由每个格子自己给 */
+.day::before {
+  content: "";
+  position: absolute;
+  top: calc(10px * var(--k, 1));
+  right: calc(10px * var(--k, 1));
+  width: calc(9px * var(--k, 1));
+  height: calc(9px * var(--k, 1));
+  background-color: var(--motif);
+  -webkit-mask: var(--cell-motif) center / contain no-repeat;
+  mask: var(--cell-motif) center / contain no-repeat;
+  pointer-events: none;
+}
+
+.day:not(.is-outside):hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.17),
+    inset 0 -1px 0 rgba(3, 4, 22, 0.42),
+    inset 0 -14px 18px -14px rgba(3, 4, 22, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+/* 邻月的日期只是把每一行填满：压暗、不描边，只留一点星点 */
+.day.is-outside {
+  --motif: rgba(230, 214, 184, 0.1);
+  background:
+    var(--cell-texture),
+    rgba(255, 255, 255, 0.014);
+  background-size: calc(24px * var(--k, 1)), auto;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+/* 周末的格子用当月点缀色淡染，描边和小星也换成当月色 */
+.day.is-weekend {
+  --sheen: radial-gradient(130% 85% at 22% 0%, rgba(255, 255, 255, 0.08), transparent 62%);
+  --tint: linear-gradient(180deg, color-mix(in srgb, var(--month) 22%, transparent), rgba(255, 255, 255, 0.02));
+  --motif: color-mix(in srgb, var(--month) 64%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(3, 4, 22, 0.42),
+    inset 0 -14px 18px -14px rgba(3, 4, 22, 0.55),
+    inset 0 0 0 1px color-mix(in srgb, var(--month) 34%, transparent);
+}
+
+/* 今天的格子带一点薄荷绿的底；右上角放着“今天”的标签，小星不画 */
+.day.is-today {
+  --sheen: radial-gradient(130% 85% at 22% 0%, rgba(53, 239, 126, 0.18), transparent 64%);
+  --tint: linear-gradient(180deg, rgba(53, 239, 126, 0.12), rgba(255, 255, 255, 0.03));
+  --motif: transparent;
+}
+
+.day-num {
+  position: absolute;
+  top: calc(5px * var(--k, 1));
+  left: calc(8px * var(--k, 1));
+  color: var(--text-muted);
+  font-size: calc(var(--size-body) * var(--k, 1));
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  transition: color 420ms var(--ease);
+}
+
+.day.is-weekend .day-num {
+  color: var(--month);
+}
+
+.day.is-outside .day-num {
+  color: rgba(185, 189, 227, 0.4);
+  font-weight: 400;
+}
+
+/* 今天：薄荷绿描边缓缓呼吸。描边画在一层透明的伪元素上，不和格子的进场动画抢 transform。
+   静态的那圈描边也写在这里：系统关了动画时它照样在 */
+.day.is-today::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1.5px var(--mint), 0 0 12px -6px var(--mint);
+  animation: today-glow 3.6s ease-in-out infinite;
+}
+
+@keyframes today-glow {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 1.5px var(--mint), 0 0 12px -6px var(--mint);
+  }
+  50% {
+    box-shadow: inset 0 0 0 1.5px var(--mint), 0 0 24px -4px var(--mint);
+  }
+}
+
+.day.is-today .day-num {
+  color: var(--mint);
+}
+
+.today-tag {
+  position: absolute;
+  top: calc(4px * var(--k, 1));
+  right: calc(6px * var(--k, 1));
+  padding: 0 calc(7px * var(--k, 1));
+  border-radius: var(--pill);
+  background: var(--mint);
+  color: var(--ink-deep);
+  font-size: calc(var(--size-caption) * var(--k, 1));
+  font-weight: 700;
+  line-height: calc(18px * var(--k, 1));
+}
+
+/* ---------- 格子里的角色 ---------- */
+.stack {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  max-width: 100%;
+}
+
+.chips {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding: calc(2px * var(--k, 1));
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+/* 头像底下一圈元素色的光 */
+.chips::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 50%;
+  width: 128%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--el, #5865f2) 32%, transparent), transparent 68%);
+  opacity: 0.85;
+}
+
+.chips .sprite-box {
+  position: relative;
+  z-index: 1;
+  width: var(--cell-sprite, 54px);
+  height: var(--cell-sprite, 54px);
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
+  /* 以偏下的位置为基准放大：头像往上长，脚不动，不会盖住下面的名字 */
+  transform-origin: 50% 90%;
+  transition: transform 180ms var(--ease-out);
+}
+
+/* 指到头像上：这个角色原地放大，不提亮、不加光。放大后的头像压在旁边的东西上面 */
+.chips:hover,
+.chips:focus-visible {
+  z-index: 3;
+}
+
+.chips:hover .sprite-box,
+.chips:focus-visible .sprite-box {
+  transform: scale(1.16);
+}
+
+/* 按下时回缩一点 */
+.chips:active .sprite-box {
+  transform: scale(1.06);
+  transition-duration: 80ms;
+}
+
+/* 同一天有几个角色时并排、轻微重叠，格子高度不随人数变化；人多的格子里头像略小，保证整体落在格子内 */
+.stack .chips + .chips {
+  margin-left: calc(var(--cell-sprite, 54px) * -0.42);
+}
+
+.stack:has(.chips:nth-child(2)) .sprite-box {
+  width: calc(var(--cell-sprite, 54px) * 0.78);
+  height: calc(var(--cell-sprite, 54px) * 0.78);
+}
+
+.stack:has(.chips:nth-child(3)) .sprite-box {
+  width: calc(var(--cell-sprite, 54px) * 0.78);
+  height: calc(var(--cell-sprite, 54px) * 0.78);
+}
+
+.stack:has(.chips:nth-child(3)) .chips + .chips {
+  margin-left: calc(var(--cell-sprite, 54px) * -0.37);
+}
+
+.board.is-filtering .chips:not(.is-match) {
+  opacity: 0.3;
+}
+
+.chips:disabled {
+  cursor: default;
+}
+
+.chips:disabled::before {
+  opacity: 0.5;
+}
+
+/* 被筛掉的角色只是陪衬：不放大 */
+.chips:disabled:hover .sprite-box {
+  transform: none;
+}
+
+/* 名字做成小胶囊，按元素着色；两个名字之间只留空隙。
+   不裁字：宽屏上同一天的两个名字偶尔比格子的内容区宽几像素，让胶囊伸进格子两侧的留白 */
+.names {
+  display: flex;
+  justify-content: center;
+  gap: calc(4px * var(--k, 1));
+  max-width: 100%;
+  margin-top: calc(2px * var(--k, 1));
+}
+
+.names span {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 0 calc(5px * var(--k, 1));
+  border-radius: var(--pill);
+  font-size: calc(var(--size-caption) * var(--k, 1));
+  line-height: calc(17px * var(--k, 1));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--name-tint, var(--text));
+  background: color-mix(in srgb, var(--name-tint, #ffffff) 13%, transparent);
+}
+
+/* ---------- 窄屏：格子按内容撑高，页面可以滚动 ---------- */
+@media (max-width: 1179px) {
+  .grid {
+    flex: none;
+  }
+
+  /* 这一带行高跟着内容走：同一天的两个名字并排放不下时就换行；
+     只有单个名字比格子还宽时才收缩成省略号 */
+  .names {
+    flex-wrap: wrap;
+  }
+
+  .names span {
+    flex: 0 1 auto;
+  }
+
+  /* 同一天有三个及以上角色（现在的数据里没有）：竖着排，都露在外面。
+     手机那一段另有按格子宽度定的写法，在后面 */
+  .stack:has(.chips:nth-child(3)) {
+    flex-direction: column;
+  }
+
+  .stack:has(.chips:nth-child(3)) .sprite-box {
+    width: 40px;
+    height: 40px;
+  }
+
+  .stack:has(.chips:nth-child(3)) .chips:first-child {
+    align-self: flex-start;
+  }
+
+  .stack:has(.chips:nth-child(3)) .chips + .chips {
+    margin: -2px 0 0;
+    align-self: flex-end;
+  }
+}
+
+@media (max-width: 719px) {
+  .board .panel {
+    padding: var(--space-2);
+  }
+
+  .weekdays {
+    display: none;
+  }
+
+  .grid {
+    padding: 4px;
+  }
+
+  .cells {
+    gap: 4px;
+  }
+
+  /* 手机上格子只有三十多像素宽，放不下右上角的小星 */
+  .day::before {
+    display: none;
+  }
+
+  /* 手机上格子只放头像，名字在点开详情后再看；顶部留出一行给日期数字 */
+  .day {
+    padding: 20px 2px 4px;
+    container-type: inline-size;
+  }
+
+  .day-num {
+    top: 3px;
+    left: 6px;
+    font-size: var(--size-caption);
+  }
+
+  /* 格子太窄，放不下“今天”两个字，只靠薄荷绿描边和日期颜色区分 */
+  .today-tag {
+    display: none;
+  }
+
+  .chips {
+    padding: 1px;
+    /* 点击区域不小于 24×24，手指才好点；格子实在太窄时跟着格子走 */
+    min-width: min(24px, 84cqw);
+    min-height: min(24px, 84cqw);
+  }
+
+  /* 格子窄，头像底下那圈光不伸出格子 */
+  .chips::before {
+    width: 100%;
+  }
+
+  /* 头像跟着格子宽度走：一格宽时 38 像素，极窄的屏幕上跟着缩小 */
+  .chips .sprite-box {
+    width: min(38px, 94cqw);
+    height: min(38px, 94cqw);
+  }
+
+  /* 同一天有两个角色：头像比单人小一号，并排只叠 6 像素。
+     不能照桌面那样按比例叠：手机格子窄，叠出来左边那个大半被盖住，点不到 */
+  .stack:has(.chips:nth-child(2)) {
+    --pair: min(28px, 92cqw);
+  }
+
+  .stack:has(.chips:nth-child(2)) .chips {
+    min-width: calc(var(--pair) + 2px);
+    min-height: calc(var(--pair) + 2px);
+  }
+
+  .stack:has(.chips:nth-child(2)) .sprite-box {
+    width: var(--pair);
+    height: var(--pair);
+  }
+
+  .stack:has(.chips:nth-child(2)) .chips + .chips {
+    margin-left: -6px;
+  }
+
+  /* 格子的内容区不到 54 像素时并排放不下两个（两个头像带内边距共 60 像素，叠 6 像素）：
+     改成上下错开，第一个在左上，第二个压着它的下沿放在右下 */
+  @container (width < 54px) {
+    .stack:has(.chips:nth-child(2)) {
+      flex-direction: column;
+    }
+
+    .stack:has(.chips:nth-child(2)) .chips:first-child {
+      align-self: flex-start;
+    }
+
+    .stack:has(.chips:nth-child(2)) .chips + .chips {
+      align-self: flex-end;
+      margin: calc(var(--pair) * -0.25) 0 0;
+    }
+  }
+
+  /* 三个及以上（现在的数据里没有）：一律上下排，都露在外面 */
+  .stack:has(.chips:nth-child(3)) {
+    --pair: 44cqw;
+    flex-direction: column;
+  }
+
+  .stack:has(.chips:nth-child(3)) .chips {
+    min-width: min(24px, 84cqw);
+    min-height: min(24px, 84cqw);
+  }
+
+  .stack:has(.chips:nth-child(3)) .chips:first-child {
+    align-self: flex-start;
+  }
+
+  .stack:has(.chips:nth-child(3)) .chips + .chips {
+    margin: -2px 0 0;
+    align-self: flex-end;
+  }
+
+  .names {
+    display: none;
+  }
+
+  /* 头像两处都加载失败时，才把名字亮出来 */
+  .day:has(.sprite-box.is-broken) .names {
+    display: flex;
+  }
+}
+
+/* 大屏手机横过来、小平板：格子够宽，把名字显示出来 */
+@media (min-width: 560px) and (max-width: 719px) {
+  .names {
+    display: flex;
+  }
+
+  .day {
+    padding-bottom: 6px;
+  }
+
+  .chips .sprite-box {
+    width: min(48px, 94cqw);
+    height: min(48px, 94cqw);
+  }
+}
