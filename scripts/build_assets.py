@@ -16,6 +16,12 @@ The chibi sprites are the frames the BWIKI birthday calendar shows for each
 character, nearly all of them frames of the game's own chat emotes. The page
 and the images are downloaded into ``cache/birthday-calendar/bwiki`` and only
 read back from there.
+
+The detail dialog also links, per character and year, to the Bilibili video in
+which the character's voice actor reads that year's birthday letter. Those
+links come from ``cv_readings.json`` next to the dataset (see
+tools/scripts/characters/collect_cv_readings.mjs); nothing is downloaded for
+them, the page only carries the addresses.
 """
 
 from __future__ import annotations
@@ -82,6 +88,24 @@ def save_webp(image: Image.Image, path: Path, quality: int) -> int:
     return path.stat().st_size
 
 
+def cv_readings() -> tuple[dict[tuple[str, int], dict], str]:
+    """(character name, year) → the video where the character's voice actor reads
+    that year's birthday letter, plus the time this file was generated.
+
+    The file is written by tools/scripts/characters/collect_cv_readings.mjs. It is
+    part of the dataset, so a missing file is an error rather than a page without
+    the links.
+    """
+    path = DATASET_DIR / "cv_readings.json"
+    if not path.is_file():
+        raise ValueError(f"找不到 {path}。先运行 tools/scripts/characters/collect_cv_readings.mjs 生成它")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    readings = {(entry["name"], entry["year"]): entry for entry in data["entries"]}
+    if len(readings) != len(data["entries"]):
+        raise ValueError("cv_readings.json 里有同一个“角色 + 年份”的两条读信视频")
+    return readings, data["generated_at"]
+
+
 def build() -> dict:
     dataset = json.loads((DATASET_DIR / "character_birthdays.json").read_text(encoding="utf-8"))
     wanted = [c for c in dataset["characters"] if c["birthday"]]
@@ -92,6 +116,8 @@ def build() -> dict:
 
     characters = []
     art_bytes = icon_bytes = 0
+    readings, readings_generated_at = cv_readings()
+    linked_readings: set[tuple[str, int]] = set()
     for character in wanted:
         name = character["name"]
         years = []
@@ -128,6 +154,16 @@ def build() -> dict:
                     "paragraphs": mail["paragraphs"],
                     "rewards": [[r["name"], r.get("count") or ""] for r in mail["rewards"]],
                 }
+            reading = readings.get((name, entry["year"]))
+            if reading:
+                linked_readings.add((name, entry["year"]))
+                record["cvRead"] = {
+                    "url": reading["url"],
+                    "title": reading["title"],
+                    "uploader": reading["uploader"],
+                    "cv": reading["cv"],
+                    "duration": reading["duration"],
+                }
             years.append(record)
         years.sort(key=lambda y: y["year"])
 
@@ -150,9 +186,14 @@ def build() -> dict:
             }
         )
     characters.sort(key=lambda c: (c["birthday"], c["name"]))
+    # 读信视频只能挂在数据集里有的“角色 + 年份”上。对不上说明两份数据不同步，不能悄悄少挂几条
+    unlinked = sorted(set(readings) - linked_readings)
+    if unlinked:
+        raise ValueError(f"cv_readings.json 里有对不上生日数据集的条目：{unlinked}")
     data = {
         "generatedAt": dt.datetime.now().isoformat(timespec="seconds"),
         "datasetGeneratedAt": dataset["generated_at"],
+        "cvReadingsGeneratedAt": readings_generated_at,
         "counts": dataset["counts"],
         "characters": characters,
     }
@@ -164,6 +205,7 @@ def build() -> dict:
     print(
         f"角色 {len(characters)} 位，Q 版头像 {icon_bytes / 1024:.0f} KB；"
         f"详情图 {sum(1 for c in characters for y in c['years'] if y['art'])} 张，{art_bytes / 1048576:.1f} MB；"
+        f"CV 读信 {len(linked_readings)} 条；"
         f"data.js {(PUBLIC_DIR / 'data.js').stat().st_size / 1048576:.2f} MB"
     )
     return data

@@ -89,12 +89,14 @@ dialog.detail.is-closing::backdrop {
 }
 
 .detail-head {
+  position: relative;
   flex: none;
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) auto;
+  grid-template-columns: 96px minmax(0, 1fr);
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-4) var(--space-5) var(--space-2);
+  /* 右边多留一段，文字不会伸到关闭按钮底下 */
+  padding: var(--space-4) 64px var(--space-2) var(--space-5);
 }
 
 .detail-head .sprite-box {
@@ -124,7 +126,11 @@ dialog.detail.is-closing::backdrop {
   white-space: nowrap;
 }
 
+/* 关闭按钮贴在面板的右上角，不跟着头部的内容垂直居中 */
 .detail .close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
   width: 40px;
   height: 40px;
 }
@@ -241,10 +247,50 @@ dialog.detail.is-closing::backdrop {
   margin-top: var(--space-2);
 }
 
+/* 画师一行。那一年有配音演员读生日信的视频时，旁边放一个“CV读信” */
 .caption .artist {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
   margin-top: var(--space-3);
   color: var(--text-muted);
   font-size: var(--size-small);
+}
+
+/* 链接是金边的小胶囊，前面一个播放三角。悬停只变亮，不位移 */
+.cv-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 10px 1px 8px;
+  border: 1px solid var(--line-dim);
+  border-radius: var(--pill);
+  color: var(--gold-bright);
+  font-size: var(--size-caption);
+  font-weight: 600;
+  line-height: 18px;
+  text-decoration: none;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.cv-read:hover,
+.cv-read:focus-visible {
+  background: var(--surface-hover);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.cv-read svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* 没有贺图的年份，入口跟在“没有查到官方生日贺图”这句话后面 */
+.absent .cv-read {
+  margin-left: var(--space-2);
+  vertical-align: middle;
 }
 
 .mail {
@@ -312,9 +358,16 @@ dialog.detail.is-closing::backdrop {
   }
 
   .detail-head {
-    grid-template-columns: 72px minmax(0, 1fr) auto;
+    grid-template-columns: 72px minmax(0, 1fr);
     gap: var(--space-3);
-    padding: var(--space-4) var(--space-4) var(--space-2);
+    padding: var(--space-4) 56px var(--space-2) var(--space-4);
+  }
+
+  .detail .close {
+    top: var(--space-1);
+    right: var(--space-1);
+    width: 36px;
+    height: 36px;
   }
 
   .detail-head .sprite-box {

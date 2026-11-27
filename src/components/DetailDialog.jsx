@@ -176,19 +176,23 @@ function DetailContent({ character, today, closeRef, onClose }) {
                     <p className="absent">这一年没有查到官方生日贺图。</p>
                   )}
                   <div className="caption" key={record.year}>
-                    {record.art && (
-                      <>
-                        {record.caption.map((line) => (
-                          <p key={line}>{line}</p>
-                        ))}
-                        {record.artist && <p className="artist">画师：{record.artist}</p>}
-                      </>
+                    {record.art &&
+                      record.caption.map((line) => (
+                        <p key={line}>{line}</p>
+                      ))}
+                    {(record.artist || record.cvRead) && (
+                      <p className="artist">
+                        {record.artist && <span>画师：{record.artist}</span>}
+                        {record.cvRead && <CvReadLink reading={record.cvRead} />}
+                      </p>
                     )}
                   </div>
                 </div>
               ) : (
+                // 一年都没有贺图的角色不留贺图那一格；那一年要是有配音演员读信的视频，入口放在这句话下面
                 <p className="absent" key="no-art">
                   这一年没有查到官方生日贺图。
+                  {record.cvRead && <CvReadLink reading={record.cvRead} />}
                 </p>
               )}
               {/* 邮件按年份重新挂载，换年份时淡入一次 */}
@@ -227,6 +231,25 @@ function DetailContent({ character, today, closeRef, onClose }) {
         </div>
       </div>
     </>
+  );
+}
+
+/** 这一年有配音演员读生日信的视频时的入口，放在画师旁边，点了在新标签页打开 B 站的视频 */
+function CvReadLink({ reading }) {
+  return (
+    <a
+      className="cv-read"
+      href={reading.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={`去 B 站看${reading.uploader}读这一年的生日信`}
+      aria-label={`CV读信，在新标签页打开 B 站视频，${reading.uploader}读这一年的生日信`}
+    >
+      <svg aria-hidden="true">
+        <use href="#i-play" />
+      </svg>
+      CV读信
+    </a>
   );
 }
 
